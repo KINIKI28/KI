@@ -1,73 +1,79 @@
 package com.example.kiniki;
 
-import androidx.appcompat.app.AppCompatActivity;
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.TextUtils;
-import android.util.Patterns;
 import android.widget.Button;
-import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AppCompatActivity;
+
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+
+import java.util.HashMap;
+import java.util.Map;
+
 public class registro extends AppCompatActivity {
-    private TextInputEditText etNombre;
-    private TextInputEditText etEmail;
-    private TextInputEditText etPassword;
-    private Button btnRegistro;
-    private TextView tvIrLogin;
+
+    private TextInputEditText etNombre, etEmail, etPassword, etCodigo, etTelefono;
+    private Button btnRegistrar;
+
+    private FirebaseAuth mAuth;
+    private DatabaseReference mDatabase;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_registro);
-        // 1. Inicialización de Vistas
+
+        // ✅ IDS CORRECTOS
         etNombre = findViewById(R.id.et_nombre);
         etEmail = findViewById(R.id.et_email);
         etPassword = findViewById(R.id.et_password);
-        btnRegistro = findViewById(R.id.btn_registro);
-        tvIrLogin = findViewById(R.id.tv_link_login);
-        // A. Botón de Registro (Simulación para probar Intent)
-        btnRegistro.setOnClickListener(v -> {
-            //MODIFICACION3: Se llama a la función de validación antes de continuar
-            if (validarCampos()) {
-                // Simulación de registro exitoso (ahora que sabemos que los datos son válidos)
-                Toast.makeText(registro.this, "Validación OK. Registro simulado.",
-                        Toast.LENGTH_SHORT).show();
-                irALogin();
-            }
-        });
-        //MODIFICACION3: Se eliminA la lógica de validación simple del listener
-        // B. Navegación a la pantalla de Login (Intent directo)
-        tvIrLogin.setOnClickListener(v -> irALogin());
+        etCodigo = findViewById(R.id.et_codigo);
+        etTelefono = findViewById(R.id.et_telefono);
+        btnRegistrar = findViewById(R.id.btn_registro);
+
+        mAuth = FirebaseAuth.getInstance();
+        mDatabase = FirebaseDatabase.getInstance().getReference();
+
+        btnRegistrar.setOnClickListener(v -> registrarUsuario());
     }
-    //MODIFICACION3: Se añade la función de validación
-    private boolean validarCampos() {
+
+    private void registrarUsuario() {
+
         String nombre = etNombre.getText().toString().trim();
         String email = etEmail.getText().toString().trim();
-        String password = etPassword.getText().toString().trim();
-        // 1. Validación de Nombre
-        if (TextUtils.isEmpty(nombre)) {
-            etNombre.setError("El nombre es obligatorio.");
-            return false;
+        String pass = etPassword.getText().toString().trim();
+        String codigo = etCodigo.getText().toString().trim();
+        String telefono = etTelefono.getText().toString().trim();
+
+        if (nombre.isEmpty() || email.isEmpty() || pass.isEmpty() ||
+                codigo.isEmpty() || telefono.isEmpty()) {
+
+            Toast.makeText(this, "Complete todos los campos", Toast.LENGTH_SHORT).show();
+            return;
         }
-        // 2. Validación de Email (No vacío y formato válido)
-        // Usamos Patterns.EMAIL_ADDRESS para asegurar que el formato sea correcto.
-        if (TextUtils.isEmpty(email) || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            etEmail.setError("Ingrese un email válido.");
-            return false;
-        }
-        // 3. Validación de Contraseña (Mínimo 6 caracteres, requisito de Firebase y buena práctica)
-        if (TextUtils.isEmpty(password) || password.length() < 6) {
-            etPassword.setError("La contraseña debe tener al menos 6 caracteres.");
-            return false;
-        }
-        return true;
-    }
-    //MODIFICACION3: Usamos LoginActivity
-    private void irALogin() {
-        // Renombrado a LoginActivity por convención
-        Intent intent = new Intent(registro.this, login.class);
-        startActivity(intent);
-        finish();
+
+        mAuth.createUserWithEmailAndPassword(email, pass)
+                .addOnSuccessListener(authResult -> {
+
+                    String uid = mAuth.getUid();
+
+                    Map<String, Object> user = new HashMap<>();
+                    user.put("nombre", nombre);
+                    user.put("email", email);
+                    user.put("codigoTelefono", codigo);
+                    user.put("telefono", telefono);
+
+                    mDatabase.child("users").child(uid).setValue(user);
+
+                    startActivity(new Intent(this, MainActivity.class));
+                    finish();
+                })
+                .addOnFailureListener(e ->
+                        Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show());
     }
 }

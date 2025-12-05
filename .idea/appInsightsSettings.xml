@@ -23,10 +23,10 @@
             <InsightsFilterSettings>
               <option name="connection">
                 <ConnectionSetting>
-                  <option name="appId" value="PLACEHOLDER" />
-                  <option name="mobileSdkAppId" value="" />
-                  <option name="projectId" value="" />
-                  <option name="projectNumber" value="" />
+                  <option name="appId" value="com.example.kiniki" />
+                  <option name="mobileSdkAppId" value="1:170337016398:android:ebaac496bd0b31d584811f" />
+                  <option name="projectId" value="kiniki-25cdc" />
+                  <option name="projectNumber" value="170337016398" />
                 </ConnectionSetting>
               </option>
               <option name="signal" value="SIGNAL_UNSPECIFIED" />

@@ -1,132 +1,131 @@
 package com.example.kiniki;
 
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 import android.os.Bundle;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
 import com.example.kiniki.Adapter.MensajeAdapter;
 import com.example.kiniki.Modelos.Mensaje;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.firestore.DocumentChange;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.Query;
+
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class ChatActivity extends AppCompatActivity {
-    // Identificador del usuario actual (simulado)
-    private static final String CURRENT_USER_ID = "usuario_propio";
-    // Vistas de la interfaz
+
+    private String CURRENT_USER_ID;
+    private String CONTACT_ID;
+    private String CONTACT_NOMBRE;
+    private String chatId;
+
+    private FirebaseFirestore db;
     private RecyclerView recyclerView;
     private EditText etMensaje;
-    private ImageButton btnEnviarMensaje;
-    private ImageButton btnEnviarImagen;
-    private TextView tvNombreContacto;
-    private TextView tvEstadoContacto;
-    // Adaptador y lista de mensajes
+    private ImageButton btnEnviarMensaje, btnBack;
+    private TextView tvNombreChat;
+
     private MensajeAdapter mensajeAdapter;
     private List<Mensaje> listaMensajes;
+
     @Override
-    protected void onCreate(Bundle savedInstanceState) {super.onCreate(savedInstanceState);
-        //layout chat
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_chat);
-        // 1. Inicialización de Vistas
-        inicializarVistas();
-        // 2. Configuración de la Cabecera de Contacto
-        configurarCabecera();
-        // 3. Configuración del RecyclerView y carga de datos simulados
-        configurarRecyclerView();
-        // 4. Configuración del Listener del botón de enviar
-        configurarListeners();
-    }
-    private void inicializarVistas() {
-        // Cabecera
-        tvNombreContacto = findViewById(R.id.tvContactName);
-        tvEstadoContacto = findViewById(R.id.tvContactStatus);
-        // Lista de mensajes
+
+        if (FirebaseAuth.getInstance().getCurrentUser() == null) {
+            finish();
+            return;
+        }
+
+        CURRENT_USER_ID = FirebaseAuth.getInstance().getUid();
+        CONTACT_ID = getIntent().getStringExtra("contactoId");
+        CONTACT_NOMBRE = getIntent().getStringExtra("contactoNombre");
+
+        if (CONTACT_ID == null || CONTACT_ID.isEmpty()) {
+            Toast.makeText(this, "Error: usuario inválido", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
+
+        db = FirebaseFirestore.getInstance();
+        chatId = generarChatId(CURRENT_USER_ID, CONTACT_ID);
+
         recyclerView = findViewById(R.id.recyclerViewChat);
-        // Área de entrada
         etMensaje = findViewById(R.id.editTextMensaje);
         btnEnviarMensaje = findViewById(R.id.btnEnviar);
-        btnEnviarImagen = findViewById(R.id.btnAttachImage);
-    }
-    private void configurarCabecera() {
-        // Datos de contacto simulados
-        tvNombreContacto.setText("DiegoDev");
-        tvEstadoContacto.setText("online");
-        // Listener para el botón de retroceso (flecha <- )
-        ImageButton btnBack = findViewById(R.id.btnBack);
-        btnBack.setOnClickListener(v -> finish());
-    }
-    private void configurarRecyclerView() {
-        // Carga datos estáticos
-        listaMensajes = cargarMensajesDePrueba();
-        // Inicializamos el adaptador con los mensajes y el ID de usuario propio
+        btnBack = findViewById(R.id.btnBack);
+        tvNombreChat = findViewById(R.id.tvContactName);
+
+        listaMensajes = new ArrayList<>();
         mensajeAdapter = new MensajeAdapter(this, listaMensajes, CURRENT_USER_ID);
-        // Configuramos el RecyclerView
-        LinearLayoutManager layoutManager = new LinearLayoutManager(this);
-        // Hacemos que la lista inicie desde abajo
-        layoutManager.setStackFromEnd(true);
-        recyclerView.setLayoutManager(layoutManager);
+
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setAdapter(mensajeAdapter);
+
+        btnBack.setOnClickListener(v -> finish());
+        tvNombreChat.setText((CONTACT_NOMBRE != null && !CONTACT_NOMBRE.isEmpty()) ? CONTACT_NOMBRE : "Vendedor");
+
+        btnEnviarMensaje.setOnClickListener(v -> enviarMensajeFirebase());
+        escucharMensajesFirebase();
     }
-    private void configurarListeners() {
-        // Listener para el botón de Enviar Mensaje
-        btnEnviarMensaje.setOnClickListener(v -> enviarMensajeSimulado());
-        // Listener para el botón de Enviar Imagen (simulación)
-        btnEnviarImagen.setOnClickListener(v -> {
-            Toast.makeText(this, "Simulando envío de imagen...", Toast.LENGTH_SHORT).show();
-        });
+
+    private String generarChatId(String u1, String u2) {
+        return (u1.compareTo(u2) < 0) ? u1 + "_" + u2 : u2 + "_" + u1;
     }
-    private void enviarMensajeSimulado() {
+
+    private void enviarMensajeFirebase() {
         String texto = etMensaje.getText().toString().trim();
-        if (!texto.isEmpty()) {
-            // 1. Crea el nuevo objeto Mensaje (como si fuera el usuario propio)
-            Mensaje nuevoMensaje = new Mensaje(
-                    "ID_SIMULADO_" + (listaMensajes.size() + 1), // ID único simulado
-                    CURRENT_USER_ID, // ID del remitente (el usuario propio)
-                    texto,
-                    System.currentTimeMillis() // Hora actual
-            );
-            // 2. Agrega el mensaje a la lista
-            listaMensajes.add(nuevoMensaje);
-            // 3. Notifica al adaptador del cambio (para que se muestre en la lista)
-            mensajeAdapter.notifyItemInserted(listaMensajes.size() - 1);
-            // 4. Desplaza la lista al último mensaje
-            recyclerView.scrollToPosition(listaMensajes.size() - 1);
-            // 5. Limpia la caja de texto
-            etMensaje.setText("");
-            simularRespuesta();
-        } else {
-            Toast.makeText(this, "Escriba un mensaje.", Toast.LENGTH_SHORT).show();
-        }
+        if (texto.isEmpty()) return;
+
+        String mensajeId = db.collection("chats").document().getId();
+
+        Map<String, Object> mensaje = new HashMap<>();
+        mensaje.put("senderId", CURRENT_USER_ID);
+        mensaje.put("receiverId", CONTACT_ID);
+        mensaje.put("mensaje", texto);
+        mensaje.put("timestamp", System.currentTimeMillis());
+
+        db.collection("chats")
+                .document(chatId)
+                .collection("mensajes")
+                .document(mensajeId)
+                .set(mensaje)
+                .addOnSuccessListener(a -> {
+                    etMensaje.setText("");
+                    etMensaje.requestFocus();
+                })
+                .addOnFailureListener(e ->
+                        Toast.makeText(this, "Error al enviar mensaje", Toast.LENGTH_SHORT).show()
+                );
     }
-    // Simula una respuesta automática del contacto después de un pequeño retraso
-    private void simularRespuesta() {
-        // Simula la respuesta de Antonio Vera
-        String respuestaTexto = "¡Hola! Gracias por tu mensaje. El producto sigue disponible.";
-        Mensaje respuesta = new Mensaje(
-                "ID_RESPUESTA_" + (listaMensajes.size() + 1),
-                "DiegoDev_id", // ID del remitente (el otro usuario)
-                respuestaTexto,
-                System.currentTimeMillis() + 1000 // Hora ligeramente posterior
-        );
-        // Agregamos la respuesta con un pequeño retraso visual
-        recyclerView.postDelayed(() -> {
-            listaMensajes.add(respuesta);
-            mensajeAdapter.notifyItemInserted(listaMensajes.size() - 1);
-            recyclerView.scrollToPosition(listaMensajes.size() - 1);
-        }, 1000); // Retraso de 1 segundo
-    }
-    //Carga mensajes estáticos para ver cómo se ve la interfaz al iniciar.
-    private List<Mensaje> cargarMensajesDePrueba() {
-        List<Mensaje> mensajes = new ArrayList<>();
-// Mensaje del OTRO usuario (izquierda)
-        mensajes.add(new Mensaje("m1", "DiegoDev_id", "¡Hola! ¿Aún tienes la bicicleta a la venta?", System.currentTimeMillis() - 600000));
-                // Mensaje del USUARIO PROPIO (derecha)
-                mensajes.add(new Mensaje("m2", CURRENT_USER_ID, "Sí, claro. Está en excelente estado.", System.currentTimeMillis() - 300000));
-                        // Mensaje del OTRO usuario (izquierda)
-                        mensajes.add(new Mensaje("m3", "DiegoDev_id", "¿Podrías enviarme más fotos de los detalles? ¿Y dónde podría recogerla?", System.currentTimeMillis() - 120000));
-        return mensajes;
+
+    private void escucharMensajesFirebase() {
+        db.collection("chats")
+                .document(chatId)
+                .collection("mensajes")
+                .orderBy("timestamp", Query.Direction.ASCENDING)
+                .addSnapshotListener((value, error) -> {
+                    if (error != null || value == null) return;
+
+                    for (DocumentChange dc : value.getDocumentChanges()) {
+                        if (dc.getType() == DocumentChange.Type.ADDED) {
+                            Mensaje m = dc.getDocument().toObject(Mensaje.class);
+                            listaMensajes.add(m);
+                            mensajeAdapter.notifyItemInserted(listaMensajes.size() - 1);
+                            recyclerView.scrollToPosition(listaMensajes.size() - 1);
+                        }
+                    }
+                });
     }
 }

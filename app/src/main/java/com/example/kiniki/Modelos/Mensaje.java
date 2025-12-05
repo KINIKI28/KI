@@ -1,42 +1,30 @@
 package com.example.kiniki.Modelos;
 
 public class Mensaje {
-    private String id;
-    private String remitenteId;
-    private String contenido;
+
+    private String senderId;
+    private String receiverId;
+    private String mensaje;
     private long timestamp;
-    public Mensaje() {
-        // Inicialización por defecto
-    }
-    public Mensaje(String id, String remitenteId, String contenido, long timestamp) {
-        this.id = id;
-        this.remitenteId = remitenteId;
-        this.contenido = contenido;
+
+    public Mensaje() {}
+
+    public Mensaje(String senderId, String receiverId, String mensaje, long timestamp) {
+        this.senderId = senderId;
+        this.receiverId = receiverId;
+        this.mensaje = mensaje;
         this.timestamp = timestamp;
     }
-    //Getters y Setters
-    public String getId() {
-        return id;
-    }
-    public void setId(String id) {
-        this.id = id;
-    }
-    public String getRemitenteId() {
-        return remitenteId;
-    }
-    public void setRemitenteId(String remitenteId) {
-        this.remitenteId = remitenteId;
-    }
-    public String getContenido() {
-        return contenido;
-    }
-    public void setContenido(String contenido) {
-        this.contenido = contenido;
-    }
-    public long getTimestamp() {
-        return timestamp;
-    }
-    public void setTimestamp(long timestamp) {
-        this.timestamp = timestamp;
-    }
+
+    public String getSenderId() { return senderId; }
+    public void setSenderId(String senderId) { this.senderId = senderId; }
+
+    public String getReceiverId() { return receiverId; }
+    public void setReceiverId(String receiverId) { this.receiverId = receiverId; }
+
+    public String getMensaje() { return mensaje; }
+    public void setMensaje(String mensaje) { this.mensaje = mensaje; }
+
+    public long getTimestamp() { return timestamp; }
+    public void setTimestamp(long timestamp) { this.timestamp = timestamp; }
 }

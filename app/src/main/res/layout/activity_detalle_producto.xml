@@ -5,12 +5,15 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="?attr/colorSurface"
     tools:context=".DetalleProducto">
-    <!-- AppBarLayout con Toolbar para el botón de retroceso -->
+
+    <!-- AppBarLayout con Toolbar -->
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar">
+
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar_detalle"
             android:layout_width="match_parent"
@@ -20,28 +23,33 @@
             app:navigationIcon="?attr/homeAsUpIndicator"
             app:popupTheme="@style/ThemeOverlay.AppCompat.Light" />
     </com.google.android.material.appbar.AppBarLayout>
-    <!-- Contenido desplazable del detalle del producto -->
+
+    <!-- Contenido desplazable -->
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:fillViewport="true"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingBottom="80dp"> <!-- Padding para que el FAB no tape el
-contenido -->
-            <!-- Imagen Principal del Producto (ocupará todo el ancho) -->
-            <ImageView
-                android:id="@+id/iv_detalle_imagen"
+            android:paddingBottom="16dp">
+
+            <!-- ViewPager2 para imágenes del producto -->
+            <androidx.viewpager2.widget.ViewPager2
+                android:id="@+id/viewPagerImagenes"
                 android:layout_width="0dp"
                 android:layout_height="300dp"
-                android:scaleType="centerCrop"
-                android:src="@drawable/bicicleta"
-                android:contentDescription="Imagen detallada del producto"
+                android:clipToPadding="false"
+                android:clipChildren="false"
+                android:overScrollMode="never"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent" />
-            <!-- Contenedor principal de la información -->
+                app:layout_constraintEnd_toEndOf="parent"
+                tools:src="@drawable/bicicleta" />
+
+            <!-- Card con información -->
             <androidx.cardview.widget.CardView
                 android:id="@+id/card_info"
                 android:layout_width="0dp"
@@ -49,115 +57,254 @@ contenido -->
                 android:layout_marginStart="16dp"
                 android:layout_marginEnd="16dp"
                 android:layout_marginTop="-40dp"
+                android:layout_marginBottom="16dp"
+                app:cardBackgroundColor="?attr/colorSurface"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="8dp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/iv_detalle_imagen">
+                app:layout_constraintTop_toBottomOf="@+id/viewPagerImagenes">
+
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="wrap_content"
                     android:padding="20dp">
-                    <!-- Título del Producto -->
+
+                    <!-- Título -->
                     <TextView
                         android:id="@+id/tv_detalle_titulo"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="Producto en Venta: Ejemplo de Alta Calidad"
+                        android:text="Cargando..."
                         android:textSize="24sp"
                         android:textStyle="bold"
-                        android:textColor="@color/black"
+                        android:textColor="?attr/colorOnSurface"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
-                    <!-- Precio del Producto -->
+                        app:layout_constraintTop_toTopOf="parent"
+                        tools:text="Producto en Venta: Ejemplo de Alta Calidad" />
+
+                    <!-- Precio -->
                     <TextView
                         android:id="@+id/tv_detalle_precio"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="$ 99.990 CLP"
+                        android:text="Precio: -"
                         android:textSize="28sp"
                         android:textStyle="bold"
                         android:textColor="?attr/colorAccent"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toBottomOf="@+id/tv_detalle_titulo"
-                        />
-                    <!-- Separador -->
+                        tools:text="$ 99.990 CLP" />
+
+                    <!-- Divider -->
                     <View
-                        android:id="@+id/divider"
+                        android:id="@+id/divider1"
                         android:layout_width="0dp"
                         android:layout_height="1dp"
                         android:layout_marginTop="16dp"
                         android:background="@android:color/darker_gray"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@+id/tv_detalle_precio"
-                        />
-                    <!-- Etiqueta de Vendedor -->
+                        app:layout_constraintTop_toBottomOf="@+id/tv_detalle_precio" />
+
+                    <!-- Sección Especificaciones -->
                     <TextView
-                        android:id="@+id/tv_etiqueta_vendedor"
+                        android:id="@+id/tv_etiqueta_especificaciones"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
-                        android:text="Vendedor:"
+                        android:text="Especificaciones"
+                        android:textSize="18sp"
                         android:textStyle="bold"
-                        android:textColor="@color/black"
+                        android:textColor="?attr/colorOnSurface"
                         app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@+id/divider" />
-                    <!-- Nombre del Vendedor -->
+                        app:layout_constraintTop_toBottomOf="@+id/divider1" />
+
                     <TextView
-                        android:id="@+id/tv_detalle_vendedor"
+                        android:id="@+id/tv_detalle_marca"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:text="Nombre de Usuario"
-                        android:textColor="?attr/colorPrimary"
+                        android:layout_marginTop="8dp"
+                        android:text="Marca: Cargando..."
+                        android:textColor="?attr/colorOnSurface"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@+id/tv_etiqueta_especificaciones" />
 
-                        app:layout_constraintBaseline_toBaselineOf="@+id/tv_etiqueta_vendedor"
+                    <TextView
+                        android:id="@+id/tv_detalle_condicion"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Condición: Cargando..."
+                        android:textColor="?attr/colorOnSurface"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@+id/tv_detalle_marca" />
 
-                        app:layout_constraintStart_toEndOf="@+id/tv_etiqueta_vendedor"
-                        app:layout_constraintEnd_toEndOf="parent" />
-                    <!-- Etiqueta de Descripción -->
+                    <TextView
+                        android:id="@+id/tv_detalle_categoria"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Categoría: Cargando..."
+                        android:textColor="?attr/colorOnSurface"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@+id/tv_detalle_condicion" />
+
+                    <TextView
+                        android:id="@+id/tv_detalle_direccion"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Retiro en: Cargando..."
+                        android:textColor="?attr/colorOnSurface"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@+id/tv_detalle_categoria" />
+
+                    <!-- Divider -->
+                    <View
+                        android:id="@+id/divider2"
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="16dp"
+                        android:background="@android:color/darker_gray"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@+id/tv_detalle_direccion" />
+
+                    <!-- Descripción -->
                     <TextView
                         android:id="@+id/tv_etiqueta_descripcion"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
-                        android:text="Descripción:"
+                        android:text="Descripción del Producto"
+                        android:textSize="18sp"
                         android:textStyle="bold"
-                        android:textColor="@color/black"
+                        android:textColor="?attr/colorOnSurface"
                         app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@+id/divider2" />
 
-                        app:layout_constraintTop_toBottomOf="@+id/tv_detalle_vendedor" />
-                    <!-- Descripción del Producto -->
                     <TextView
                         android:id="@+id/tv_detalle_descripcion"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="lorem_ipsum"
-                        android:textColor="@android:color/black"
+                        android:text="Cargando descripción desde Firebase..."
+                        android:textColor="?attr/colorOnSurface"
                         android:textSize="16sp"
+                        android:linksClickable="true"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@+id/tv_etiqueta_descripcion"
+                        tools:text="Descripción cargada desde Firebase" />
 
-                        app:layout_constraintTop_toBottomOf="@+id/tv_etiqueta_descripcion" />
+                    <!-- Divider -->
+                    <View
+                        android:id="@+id/divider3"
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="16dp"
+                        android:background="@android:color/darker_gray"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@+id/tv_detalle_descripcion" />
+
+                    <!-- Información del Vendedor -->
+                    <TextView
+                        android:id="@+id/tv_etiqueta_contacto"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:text="Información de Contacto"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:textColor="?attr/colorOnSurface"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@+id/divider3" />
+
+                    <!-- Nombre del Vendedor -->
+                    <TextView
+                        android:id="@+id/tv_detalle_vendedor"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Nombre: Cargando..."
+                        android:textSize="16sp"
+                        android:textColor="?attr/colorOnSurface"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toBottomOf="@+id/tv_etiqueta_contacto" />
+
+                    <!-- Email del Vendedor -->
+                    <TextView
+                        android:id="@+id/tv_vendedor_email"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Correo: Cargando..."
+                        android:textSize="16sp"
+                        android:textColor="?attr/colorOnSurface"
+                        android:autoLink="email"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toBottomOf="@+id/tv_detalle_vendedor" />
+
+                    <!-- Teléfono del Vendedor -->
+                    <TextView
+                        android:id="@+id/tv_vendedor_telefono"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Teléfono: Cargando..."
+                        android:textSize="16sp"
+                        android:textColor="?attr/colorOnSurface"
+                        android:autoLink="phone"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toBottomOf="@+id/tv_vendedor_email" />
+
+                    <!-- Botón Contactar -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/fab_contactar"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="Contactar Vendedor"
+                        android:textSize="16sp"
+                        android:paddingVertical="12dp"
+                        app:icon="@android:drawable/ic_menu_call"
+                        app:iconGravity="textStart"
+                        app:cornerRadius="12dp"
+                        app:layout_constraintTop_toBottomOf="@+id/tv_vendedor_telefono"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent" />
+
+                    <!-- Botón para Chat -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_chatear"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="Chatear"
+                        android:textSize="16sp"
+                        android:paddingVertical="12dp"
+                        app:icon="@android:drawable/ic_dialog_email"
+                        app:iconGravity="textStart"
+                        app:cornerRadius="12dp"
+                        app:layout_constraintTop_toBottomOf="@+id/fab_contactar"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        android:visibility="gone"
+                        android:enabled="false" />
+
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </androidx.cardview.widget.CardView>
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
-    <!-- Botón Flotante para Contactar al Vendedor (fixed position) -->
-
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-        android:id="@+id/fab_contactar"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|center"
-        android:layout_marginBottom="16dp"
-        android:text="Contactar Vendedor"
-        app:icon="@android:drawable/ic_menu_send"
-        android:textColor="@color/white"
-        app:backgroundTint="?attr/colorPrimaryDark"
-        app:cornerRadius="12dp" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

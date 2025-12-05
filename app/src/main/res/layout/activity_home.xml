@@ -60,8 +60,7 @@
         android:layout_gravity="bottom"
         android:background="?android:attr/windowBackground"
         app:menu="@menu/bottom_nav_menu"
-        app:labelVisibilityMode="labeled"
-        app:elevation="8dp" />
+        app:labelVisibilityMode="labeled" />
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab_publicar"
         android:layout_width="wrap_content"

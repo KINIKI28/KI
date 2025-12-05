@@ -21,7 +21,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <!-- Botón de Retroceso (Flecha hacia atrás) -->
         <ImageButton
             android:id="@+id/btnBack"
             android:layout_width="59dp"
@@ -31,7 +30,6 @@
             android:src="@drawable/ic_arrow_back"
             app:tint="@color/white" />
 
-        <!-- Foto de Perfil (Avatar) -->
         <ImageView
             android:id="@+id/imgProfile"
             android:layout_width="40dp"
@@ -42,7 +40,6 @@
             android:padding="4dp"
             android:contentDescription="Foto de Perfil del Contacto" />
 
-        <!-- Información del Contacto -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -50,7 +47,6 @@
             android:layout_marginStart="12dp"
             android:orientation="vertical">
 
-            <!-- Nombre del Contacto -->
             <TextView
                 android:id="@+id/tvContactName"
                 android:layout_width="wrap_content"
@@ -60,7 +56,6 @@
                 android:textStyle="bold"
                 tools:text="DiegoDev" />
 
-            <!-- Estado (Online / Última vez) -->
             <TextView
                 android:id="@+id/tvContactStatus"
                 android:layout_width="wrap_content"
@@ -84,7 +79,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <!-- Caja de Texto para escribir el mensaje -->
         <EditText
             android:id="@+id/editTextMensaje"
             android:layout_width="0dp"
@@ -99,7 +93,6 @@
             android:textColor="@color/black"
             android:textColorHint="#999999" />
 
-        <!-- Botón para Adjuntar Imagen -->
         <ImageButton
             android:id="@+id/btnAttachImage"
             android:layout_width="48dp"
@@ -112,7 +105,6 @@
             android:scaleType="fitCenter"
             android:padding="12dp" />
 
-        <!-- Botón de Enviar -->
         <ImageButton
             android:id="@+id/btnEnviar"
             android:layout_width="48dp"
@@ -137,8 +129,5 @@
         app:layout_constraintTop_toBottomOf="@id/layout_header"
         app:layout_constraintBottom_toTopOf="@id/layout_input"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        tools:listitem="@layout/item_mensaje"
-        tools:itemCount="20" />
-
+        app:layout_constraintEnd_toEndOf="parent" />
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "170337016398",
+    "project_id": "kiniki-25cdc",
+    "storage_bucket": "kiniki-25cdc.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:170337016398:android:ebaac496bd0b31d584811f",
+        "android_client_info": {
+          "package_name": "com.example.kiniki"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC9VXeQUmgRjzwNLyxCJ8FPJJjI875EOJA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

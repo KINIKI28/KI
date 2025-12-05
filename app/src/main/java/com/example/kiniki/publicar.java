@@ -3,140 +3,247 @@ package com.example.kiniki;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.util.Log; // Necesario para Log.e()
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.Spinner;
 import android.widget.Toast;
+
+import com.example.kiniki.Adapter.GaleriaImagenesAdapter;
 import com.google.android.material.textfield.TextInputEditText;
-public class publicar extends AppCompatActivity {
-    // Constante para el log
-    private static final String TAG = "PublicarActivity";
-    // Vistas
-    private ImageView ivImagen;
-    private Button btnSeleccionarImagen;
-    private TextInputEditText etNombre;
-    private TextInputEditText etPrecio;
-    // INICIO MODIFICACIÓN: Declaración del nuevo campo de Dirección
-    private TextInputEditText etDireccion;
-    // FIN MODIFICACIÓN
-    private TextInputEditText etDescripcion;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.storage.FirebaseStorage;
+import com.google.firebase.storage.StorageReference;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class publicar extends AppCompatActivity implements GaleriaImagenesAdapter.OnImageInteractionListener {
+
+    private static final int MAX_IMAGES = 10;
+
+    // 🔹 Firebase
+    private FirebaseAuth mAuth;
+    private StorageReference storageRef;
+    private DatabaseReference databaseRef;
+
+    // 🔹 Vistas
+    private ImageView ivPublicarImagenPlaceholder;
+    private RecyclerView rvGaleriaImagenes;
+    private TextInputEditText etNombre, etPrecio, etDireccion, etDescripcion, etMarca;
+    private TextInputEditText etNombreVendedor, etEmailVendedor, etTelefonoVendedor;
+    private Spinner etCategoria, etCondicion;
     private Button btnPublicar;
-    private Uri imagenUriSeleccionada;
+
+    // 🔹 Galería
+    private GaleriaImagenesAdapter galeriaImagenAdapter;
+    private List<Uri> listaImagenesUri;
+
+    // ✅ Selector de imágenes
     private final ActivityResultLauncher<Intent> imagePickerLauncher =
-            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {// INICIO MODIFICACIÓN SEMANA 4: Manejo de Excepciones (try-catch)
-                try {
-                    if (result.getResultCode() == RESULT_OK && result.getData() != null) {
-                        // Obtener la URI
-                        imagenUriSeleccionada = result.getData().getData();
-                        if (imagenUriSeleccionada != null) {
-                            // Muestra la imagen en el ImageView
-                            ivImagen.setImageURI(imagenUriSeleccionada);
-                            Toast.makeText(this, "Imagen seleccionada correctamente.",
-                                    Toast.LENGTH_SHORT).show();
-                        } else {
-                            // Caso: data no es nula, pero getData().getData() retorna nulo inesperadamente
-                            throw new NullPointerException("La URI de la imagen seleccionada es nula.");
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+
+                    boolean imagesAdded = false;
+
+                    if (result.getData().getClipData() != null) {
+                        int count = result.getData().getClipData().getItemCount();
+
+                        for (int i = 0; i < count; i++) {
+                            if (listaImagenesUri.size() < MAX_IMAGES) {
+                                Uri imageUri = result.getData().getClipData().getItemAt(i).getUri();
+                                listaImagenesUri.add(imageUri);
+                                imagesAdded = true;
+                            }
                         }
-                    } else if (result.getResultCode() == RESULT_CANCELED) {
-                        Toast.makeText(this, "Selección de imagen cancelada.",
-                                Toast.LENGTH_SHORT).show();
+
+                    } else if (result.getData().getData() != null) {
+                        if (listaImagenesUri.size() < MAX_IMAGES) {
+                            Uri imageUri = result.getData().getData();
+                            listaImagenesUri.add(imageUri);
+                            imagesAdded = true;
+                        }
                     }
-                } catch (Exception e) {
-                    // Bloque CATCH: Maneja cualquier excepción, como permisos o archivos corruptos.
-                    Log.e(TAG, "Error crítico al seleccionar o procesar la imagen: " + e.getMessage(), e);
-                    Toast.makeText(this, "Error al cargar la imagen. Por favor, inténtelo de nuevo.",
-                            Toast.LENGTH_LONG).show();
-                    imagenUriSeleccionada = null; // Reinicia la URI para forzar al usuario a reintentar
+
+                    if (imagesAdded) {
+                        galeriaImagenAdapter.notifyDataSetChanged();
+                    }
+
+                } else {
+                    Toast.makeText(this, "Selección cancelada", Toast.LENGTH_SHORT).show();
                 }
-                // FIN MODIFICACIÓN SEMANA 4: Manejo de Excepciones (try-catch)
             });
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Usamos el layout de publicación
         setContentView(R.layout.activity_publicar);
-        // 1. Inicializar Vistas
-        // Asegúrate de que activity_publicar.xml contenga estos IDs
-        ivImagen = findViewById(R.id.iv_publicar_imagen);
-        btnSeleccionarImagen = findViewById(R.id.btn_seleccionar_imagen);
+
+        // 🔹 Enlaces XML
+        ivPublicarImagenPlaceholder = findViewById(R.id.iv_publicar_imagen_placeholder);
+        rvGaleriaImagenes = findViewById(R.id.rv_galeria_imagenes);
+
         etNombre = findViewById(R.id.et_publicar_nombre);
         etPrecio = findViewById(R.id.et_publicar_precio);
-        // INICIO MODIFICACIÓN: Inicialización del nuevo campo de Dirección
         etDireccion = findViewById(R.id.et_publicar_direccion);
-        // FIN MODIFICACIÓN
         etDescripcion = findViewById(R.id.et_publicar_descripcion);
+        etMarca = findViewById(R.id.et_publicar_marca);
+
+        etNombreVendedor = findViewById(R.id.et_nombre_vendedor);
+        etEmailVendedor = findViewById(R.id.et_email_vendedor);
+        etTelefonoVendedor = findViewById(R.id.et_telefono_vendedor);
+
+        etCategoria = findViewById(R.id.spinner_categoria);
+        etCondicion = findViewById(R.id.spinner_condicion);
+
         btnPublicar = findViewById(R.id.btn_publicar_producto);
-        // 2. Manejar el clic para seleccionar imagen
-        // INICIO MODIFICACIÓN SEMANA 4: try-catch en la llamada de la galería (mínimo, pero útil)
-        btnSeleccionarImagen.setOnClickListener(v -> {
-            try {
-                abrirGaleria();
-            } catch (Exception e) {
-                Log.e(TAG, "Error al intentar abrir la galería: " + e.getMessage());
-                Toast.makeText(this, "No se pudo acceder a la galería.", Toast.LENGTH_SHORT).show();
-            }
-        });
-        // FIN MODIFICACIÓN SEMANA 4
-        // 3. Manejar el clic del botón Publicar (Validación)
+
+        // 🔹 Firebase
+        storageRef = FirebaseStorage.getInstance().getReference().child("productos_imagenes");
+        databaseRef = FirebaseDatabase.getInstance().getReference("productos");
+        mAuth = FirebaseAuth.getInstance();
+
+        // 🔹 Galería
+        listaImagenesUri = new ArrayList<>();
+        galeriaImagenAdapter = new GaleriaImagenesAdapter(this, listaImagenesUri, this);
+        rvGaleriaImagenes.setLayoutManager(new GridLayoutManager(this, 4));
+        rvGaleriaImagenes.setAdapter(galeriaImagenAdapter);
+
+        // ✅ SPINNERS
+        ArrayAdapter<String> adaptadorCategoria = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                Constantes.categorias
+        );
+        adaptadorCategoria.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        etCategoria.setAdapter(adaptadorCategoria);
+
+        ArrayAdapter<String> adaptadorCondicion = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                Constantes.condiciones
+        );
+        adaptadorCondicion.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        etCondicion.setAdapter(adaptadorCondicion);
+
+        // ✅ Eventos
+        ivPublicarImagenPlaceholder.setOnClickListener(v -> abrirGaleria());
+
         btnPublicar.setOnClickListener(v -> {
             if (validarCampos()) {
-                simularPublicacion();
+                FirebaseUser user = mAuth.getCurrentUser();
+                if (user != null) {
+                    publicarProducto(user.getUid());
+                } else {
+                    Toast.makeText(this, "Debes iniciar sesión", Toast.LENGTH_SHORT).show();
+                }
             }
         });
     }
+
     private void abrirGaleria() {
-        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+        Intent intent = new Intent(Intent.ACTION_PICK);
         intent.setType("image/*");
+        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
         imagePickerLauncher.launch(intent);
     }
-    // SEMANA 3/4: La función de validación ahora incluye el campo de dirección
+
+    @Override
+    public void onRemoveImage(int position) {
+        listaImagenesUri.remove(position);
+        galeriaImagenAdapter.notifyDataSetChanged();
+    }
+
+    @Override
+    public void onSelectMainImage(int position) {}
+
     private boolean validarCampos() {
-        String nombre = etNombre.getText().toString().trim();
-        String precio = etPrecio.getText().toString().trim();
-        // INICIO MODIFICACIÓN: Obtener Dirección
-        String direccion = etDireccion.getText().toString().trim();
-        // FIN MODIFICACIÓN
-        String descripcion = etDescripcion.getText().toString().trim();
-        // 1. Validar Imagen Seleccionada
-        if (imagenUriSeleccionada == null) {
-            Toast.makeText(this, "Debes seleccionar una imagen para el producto.",
-                    Toast.LENGTH_SHORT).show();
+
+        if (listaImagenesUri.isEmpty()) {
+            Toast.makeText(this, "Selecciona al menos una imagen", Toast.LENGTH_SHORT).show();
             return false;
         }
-        // 2. Validar Nombre
-        if (TextUtils.isEmpty(nombre)) {
-            etNombre.setError("El nombre del producto es obligatorio.");
-            return false;
-        }
-        // 3. Validar Precio
-        if (TextUtils.isEmpty(precio) || !precio.matches("^[0-9]+([.,][0-9]{1,2})?$")) {
-            etPrecio.setError("Ingresa un precio válido (solo números y opcionalmente dos decimales).");
-            return false;
-        }
-        // INICIO MODIFICACIÓN SEMANA 3: Validar Dirección (campo obligatorio)
-        if (TextUtils.isEmpty(direccion) || direccion.length() < 5) {
-            etDireccion.setError("La dirección es obligatoria y debe ser detallada.");
-            return false;
-        }
-        // FIN MODIFICACIÓN
-        // 4. Validar Descripción
-        if (TextUtils.isEmpty(descripcion) || descripcion.length() < 10) {
-            etDescripcion.setError("La descripción es obligatoria y debe tener al menos 10 caracteres.");
-            return false;
-        }
+
+        if (TextUtils.isEmpty(etNombre.getText())) return false;
+        if (TextUtils.isEmpty(etPrecio.getText())) return false;
+        if (TextUtils.isEmpty(etDireccion.getText())) return false;
+        if (TextUtils.isEmpty(etDescripcion.getText())) return false;
+
+        if (TextUtils.isEmpty(etNombreVendedor.getText())) return false;
+        if (TextUtils.isEmpty(etEmailVendedor.getText())) return false;
+        if (TextUtils.isEmpty(etTelefonoVendedor.getText())) return false;
+
         return true;
     }
-    private void simularPublicacion() {
-        String nombre = etNombre.getText().toString().trim();
-        String direccion = etDireccion.getText().toString().trim(); // Usar la dirección en la simulación
-        // Lógica de publicación real (Firebase) iría aquí, en las Semanas 6 y 7.
-        Toast.makeText(this, "Producto '" + nombre + "' listo. Retiro en: " + direccion,
-                Toast.LENGTH_LONG).show();
-        // Volver a Home
-        finish();
+
+    private void publicarProducto(String userId) {
+
+        btnPublicar.setEnabled(false);
+
+        List<String> imageUrls = new ArrayList<>();
+        AtomicInteger uploaded = new AtomicInteger(0);
+
+        for (Uri uri : listaImagenesUri) {
+
+            StorageReference ref = storageRef.child(System.currentTimeMillis() + ".jpg");
+
+            ref.putFile(uri).addOnSuccessListener(taskSnapshot ->
+                    ref.getDownloadUrl().addOnSuccessListener(downloadUri -> {
+
+                        imageUrls.add(downloadUri.toString());
+
+                        if (uploaded.incrementAndGet() == listaImagenesUri.size()) {
+                            guardarProductoConDatosUsuario(imageUrls, userId);
+                        }
+
+                    })
+            ).addOnFailureListener(e -> {
+                Toast.makeText(this, "Error subiendo imagen", Toast.LENGTH_SHORT).show();
+                btnPublicar.setEnabled(true);
+            });
+        }
+    }
+
+    private void guardarProductoConDatosUsuario(List<String> imageUrls, String userId) {
+
+        Map<String, Object> producto = new HashMap<>();
+
+        producto.put("nombre", etNombre.getText().toString());
+        producto.put("precio", etPrecio.getText().toString());
+        producto.put("direccion", etDireccion.getText().toString());
+        producto.put("descripcion", etDescripcion.getText().toString());
+        producto.put("categoria", etCategoria.getSelectedItem().toString());
+        producto.put("condicion", etCondicion.getSelectedItem().toString());
+        producto.put("marca", etMarca.getText().toString());
+        producto.put("imagenes", imageUrls);
+
+        producto.put("vendedorId", userId);
+        producto.put("nombreVendedor", etNombreVendedor.getText().toString());
+        producto.put("emailVendedor", etEmailVendedor.getText().toString());
+        producto.put("telefono", etTelefonoVendedor.getText().toString());
+
+        databaseRef.push().setValue(producto)
+                .addOnSuccessListener(aVoid -> {
+                    Toast.makeText(this, "Producto publicado correctamente", Toast.LENGTH_SHORT).show();
+                    finish();
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(this, "Error al guardar producto", Toast.LENGTH_SHORT).show();
+                    btnPublicar.setEnabled(true);
+                });
     }
 }
